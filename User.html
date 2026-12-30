@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#202124;color:#eee;font-family:Arial,sans-serif}
+.row{display:flex;gap:8px;margin-bottom:12px;width:100%}
+input{flex:1;min-width:0;padding:14px 12px;background:#303134;color:#fff;border:1px solid #666;border-radius:6px;font-size:18px}
+button{padding:14px 18px;background:#4779bd;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:16px;white-space:nowrap}
+button:active{background:#5990d5}
+.gen{width:100%;margin-top:4px;padding:16px;font-size:18px;background:#2e7d32}
+.gen:active{background:#388e3c}
+</style>
+</head>
+<body>
+<div class="row"><input id="f1" readonly><button onclick="cp('f1',this)">Copy</button></div>
+<div class="row"><input id="f2" readonly><button onclick="cp('f2',this)">Copy</button></div>
+<div class="row"><input id="f3" readonly><button onclick="cp('f3',this)">Copy</button></div>
+<div class="row"><input id="f4" readonly><button onclick="cp('f4',this)">Copy</button></div>
+<button class="gen" onclick="generate()">Generate</button>
+<script>
+const consonants="bcdfghjklmnpqrstvwxyz";
+const vowels="aeiou";
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function pick(pool){return pool[randomInt(0,pool.length-1)]}
+function makeName(state){
+    let result="";
+    let count=randomInt(2,3);
+    for(let i=0;i<count;i++){
+        result+=makeLetter(consonants,state);
+        result+=makeLetter(vowels,state);
+        if(Math.random()<0.23) result+=makeLetter(consonants,state);
+    }
+    return result.charAt(0).toUpperCase()+result.slice(1);
+}
+function makeLetter(pool,state){
+    let previous=state.used.filter(ch=>pool.includes(ch));
+    let result;
+    if(previous.length&&Math.random()<state.repeatChance){
+        result=pick(previous);
+        state.repeatChance=Math.min(1,state.repeatChance+0.10);
+    }else{
+        result=pick(pool);
+    }
+    state.used.push(result);
+    return result;
+}
+function generate(){
+    let state={used:[],repeatChance:0.10};
+    let a=makeName(state);
+    let b=makeName(state);
+    document.getElementById("f1").value=a;
+    document.getElementById("f2").value=b;
+    document.getElementById("f3").value=a+b;
+    document.getElementById("f4").value=b+a;
+}
+function cp(id,btn){
+    let el=document.getElementById(id);
+    if(navigator.clipboard&&window.isSecureContext){
+        navigator.clipboard.writeText(el.value);
+    }else{
+        el.select();
+        el.setSelectionRange(0,99999);
+        document.execCommand("copy");
+    }
+    btn.textContent="OK";
+    setTimeout(()=>btn.textContent="Copy",700);
+}
+generate();
+</script>
+</body>
+</html>
