@@ -20,12 +20,20 @@ button:active{background:#5990d5}
 <div class="row"><input id="f2" readonly><button onclick="cp('f2',this)">Copy</button></div>
 <div class="row"><input id="f3" readonly><button onclick="cp('f3',this)">Copy</button></div>
 <div class="row"><input id="f4" readonly><button onclick="cp('f4',this)">Copy</button></div>
+<div class="row"><input id="f5" readonly><button onclick="cp('f5',this)">Copy</button></div>
 <button class="gen" onclick="generate()">Generate</button>
 <script>
 const consonants="bcdfghjklmnpqrstvwxyz";
 const vowels="aeiou";
 function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function pick(pool){return pool[randomInt(0,pool.length-1)]}
+function pickWeighted(){
+    let r=Math.random();
+    if(r<0.10) return 2;
+    if(r<0.50) return 3;
+    if(r<0.90) return 4;
+    return 5;
+}
 function makeName(state){
     let result="";
     let count=randomInt(2,3);
@@ -56,6 +64,7 @@ function generate(){
     document.getElementById("f2").value=b;
     document.getElementById("f3").value=a+b;
     document.getElementById("f4").value=b+a;
+    document.getElementById("f5").value=pickWeighted();
 }
 function cp(id,btn){
     let el=document.getElementById(id);
